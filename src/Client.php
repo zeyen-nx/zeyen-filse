@@ -452,21 +452,31 @@ final class Client
             $headers['Origin'] = $origin;
         }
 
-        if ($appAuth && $this->config->hasAppCredentials()) {
-            $headers['X-App-Id'] = (string) $this->config->appId;
-            $headers['X-App-Key'] = (string) $this->config->appKey;
-
-            return $headers;
-        }
-
+        // admin_token 优先级最高：CLI/运维脚本/首次部署推荐用这个
         if ($this->config->adminToken !== null) {
             $headers['X-Admin-Token'] = $this->config->adminToken;
-
             return $headers;
         }
 
+        $hasAppId  = $this->config->appId  !== null;
+        $hasAppKey = $this->config->appKey !== null;
+
+        // 只对"声称需要 app 鉴权"的接口检查凭据
         if ($appAuth) {
-            throw new ConfigException('需要配置 app_id 与 app_key（或 admin_token）');
+            if ($hasAppId && $hasAppKey) {
+                $headers['X-App-Id']  = (string) $this->config->appId;
+                $headers['X-App-Key'] = (string) $this->config->appKey;
+                return $headers;
+            }
+            if ($hasAppId !== $hasAppKey) {
+                throw new ConfigException(
+                    'app_id 与 app_key 必须同时配置，当前缺少 ' . ($hasAppId ? 'app_key' : 'app_id')
+                );
+            }
+            throw new ConfigException(
+                "首次部署或未配置应用凭据时，请先在 .env 中设置 FILSE_ADMIN_TOKEN，" .
+                "或使用 Client::tools()->appKeyHash() 拿到哈希后写入服务端，再配置 FILSE_APP_ID/FILSE_APP_KEY。"
+            );
         }
 
         return $headers;

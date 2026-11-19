@@ -36,7 +36,7 @@ final class Tools
             $payload['qiniu_secret_key'] = $secretKey;
         }
 
-        $data = $this->client->toolsRequest('/api/v1/tools/qiniu/encrypt', $payload, true);
+        $data = $this->client->toolsRequest('/api/v1/tools/qiniu/encrypt', $payload, false);
 
         return QiniuKeyResult::fromArray($data);
     }
@@ -51,7 +51,7 @@ final class Tools
             $payload['qiniu_secret_key_cipher'] = $secretKeyCipher;
         }
 
-        $data = $this->client->toolsRequest('/api/v1/tools/qiniu/decrypt', $payload, true);
+        $data = $this->client->toolsRequest('/api/v1/tools/qiniu/decrypt', $payload, false);
 
         return QiniuKeyResult::fromArray($data);
     }
