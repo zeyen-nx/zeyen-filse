@@ -52,7 +52,7 @@ final class CurlTransport implements TransportInterface
         if ($request->fileStream !== null || $request->filePath !== null) {
             $fp = $request->fileStream ?? fopen((string)$request->filePath, 'rb');
             if ($fp === false) {
-                curl_close($ch);
+                unset($ch);
                 throw new TransportException('无法打开待上传文件: ' . $request->filePath);
             }
             $size = $request->contentLength
@@ -78,7 +78,7 @@ final class CurlTransport implements TransportInterface
         if ($raw === false) {
             $message = curl_error($ch);
             $code = curl_errno($ch);
-            curl_close($ch);
+            unset($ch);
             if (is_resource($fp)) {
                 fclose($fp);
             }
@@ -87,7 +87,7 @@ final class CurlTransport implements TransportInterface
 
         $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $headerSize = (int)curl_getinfo($ch, CURLINFO_HEADER_SIZE);
-        curl_close($ch);
+        unset($ch);
         if (is_resource($fp)) {
             fclose($fp);
         }
