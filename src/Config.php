@@ -23,7 +23,7 @@ final class Config
     public readonly int $timeout;
     public readonly int $connectTimeout;
     public readonly bool $verifySsl;
-    public readonly string $userAgent;
+    public readonly ?string $userAgent;
 
     public function __construct(
         string $baseUrl,
@@ -54,7 +54,7 @@ final class Config
         $this->timeout = max(1, $timeout);
         $this->connectTimeout = max(1, $connectTimeout);
         $this->verifySsl = $verifySsl;
-        $this->userAgent = self::str($userAgent) ?? 'zeyen-filse/1.0 (Tornado)';
+        $this->userAgent = self::str($userAgent);
     }
 
     /**

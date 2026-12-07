@@ -17,6 +17,7 @@ use Zeyen\Filse\Upload\PrivateUrlResult;
 use Zeyen\Filse\Upload\UploadRequest;
 use Zeyen\Filse\Upload\UploadResult;
 use Zeyen\Filse\Support\RequestOrigin;
+use Zeyen\Filse\Support\UserAgent;
 
 final class Client
 {
@@ -442,12 +443,13 @@ final class Client
     {
         $headers = [
             'Accept' => 'application/json',
-            'User-Agent' => $this->config->userAgent,
+            // UA 优先级：自动检测（HTTP 请求上下文）> 传参/配置 > SDK 默认值
+            'User-Agent' => UserAgent::detect() ?? $this->config->userAgent ?? UserAgent::DEFAULT,
         ];
 
-        // 默认按「当前这次请求」推导：Origin → Referer → Host + 协议
-        $origin = $this->config->origin
-            ?? ($this->config->originAuto ? RequestOrigin::detect() : null);
+        // Origin 优先级：自动检测（HTTP 请求上下文）> 传参/配置 > 不发
+        $origin = ($this->config->originAuto ? RequestOrigin::detect() : null)
+            ?? $this->config->origin;
         if ($origin !== null) {
             $headers['Origin'] = $origin;
         }
